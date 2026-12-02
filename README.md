@@ -1,12 +1,10 @@
-
-<div align="center">
+ <div align="center">
 
 # EstateFlow AI
 
 **AI-powered operations & client handling system for real estate agents.**
 
-Turns WhatsApp inquiries into qualified leads, matches them with verified properties,
-books viewings, and keeps a human in control of every decision that matters.
+Turns WhatsApp inquiries into qualified leads, matches them with verified properties, books viewings, and keeps a human in control of every decision that matters.
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev)
@@ -40,9 +38,11 @@ books viewings, and keeps a human in control of every decision that matters.
 
 ## Why EstateFlow
 
-Solo real estate agents lose deals not because they're bad at closing — but because they can't answer 40 WhatsApp messages at 11pm. Every missed inquiry is a missed commission. Every forgotten follow-up is a client signed by a competitor.
+Solo real estate agents lose deals not because they're bad at closing — but because they can't answer 40 WhatsApp messages at 11 PM.
 
-EstateFlow AI is the digital teammate that answers every message, qualifies every lead, matches every property, and follows up relentlessly — while keeping the agent firmly in control of anything that touches money or reputation.
+Every missed inquiry is a missed commission. Every forgotten follow-up is a client signed by a competitor.
+
+EstateFlow AI is the digital teammate that answers every message, qualifies every lead, matches every property, and follows up — while keeping the agent firmly in control of anything that affects money or reputation.
 
 **The core bet:** AI should handle 90% of the work, and the human should approve the 10% that decides whether a deal closes.
 
@@ -50,100 +50,135 @@ EstateFlow AI is the digital teammate that answers every message, qualifies ever
 
 ## What It Does
 
-### For the agent
+### For the Agent
 
-- **24/7 AI receptionist** — replies to WhatsApp, Instagram, website, and phone inquiries within seconds
-- **Automatic lead qualification** — extracts intent, budget, area, size, and preferences from natural conversation
-- **Property matching engine** — ranks available listings by fit, not just price
-- **Follow-up automation** — timed reminders, no client ever goes cold
-- **Approval Center** — every sensitive action (sending prices, confirming availability, booking visits) waits for a single tap
-- **Voice replies** — AI answers with a warm professional voice; agents can pick from a library of stock voices (voice cloning available on the Pro tier)
-- **Complete audit trail** — every AI action is logged and reversible
+- **24/7 AI receptionist** — Replies to WhatsApp, Instagram, website, and phone inquiries.
+- **Automatic lead qualification** — Extracts intent, budget, area, size, and preferences from natural conversations.
+- **Property matching engine** — Ranks available listings by suitability, not just price.
+- **Follow-up automation** — Schedules reminders so potential clients don't go cold.
+- **Approval Center** — Sensitive actions, including sending property prices, confirming availability, and booking visits, require human approval.
+- **Voice replies** — AI can respond using a warm, professional voice. Agents can choose from stock voices, with voice cloning planned for the Pro tier.
+- **Complete audit trail** — Records AI actions and approval decisions.
 
-### For the client
+### For the Client
 
-- Immediate replies, even at 2am
-- Curated property options, never spam
-- One consistent voice, one consistent experience
-- No "let me check and get back to you" — the AI actually checks
+- Immediate replies, even outside business hours.
+- Curated property options instead of spam.
+- One consistent voice and experience.
+- Verified property information rather than unsupported promises.
 
 ---
 
 ## Architecture
-┌──────────────────────────────────────────────────────────────────┐
-│ CLIENT CHANNELS │
-│ WhatsApp · Instagram · Website · Phone · Manual (demo) │
-└──────────────────────────────┬───────────────────────────────────┘
-│ webhook
-▼
-┌──────────────────────────────────────────────────────────────────┐
-│ FASTAPI BACKEND │
-│ │
-│ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ │
-│ │ AI │ │ Property │ │ Approval │ │
-│ │ Orchestrator │→ │ Matcher │→ │ Service │ │
-│ └──────────────┘ └──────────────┘ └──────────────┘ │
-│ │ │ │
-│ │ ┌────────────────────┘ │
-│ ▼ ▼ │
-│ ┌──────────────┐ ┌──────────────┐ │
-│ │ Audit Log │ │ Human │ │
-│ │ (immutable) │ │ Approves │ │
-│ └──────────────┘ └──────────────┘ │
-└──────────────────────────────┬───────────────────────────────────┘
-│
-▼
-┌──────────────────────────────────────────────────────────────────┐
-│ PostgreSQL 16 · Redis 7 │
-│ Tenant-isolated, append-only audit, async workers │
-└──────────────────────────────────────────────────────────────────┘
 
-**Key architectural principles:**
+```mermaid
+flowchart TB
+    A["Client Channels<br/>WhatsApp · Instagram · Website · Phone · Manual Demo"]
+    B["FastAPI Backend"]
+    C["AI Orchestrator"]
+    D["Property Matcher"]
+    E["Approval Service"]
+    F["Audit Log<br/>Append-only"]
+    G["Human Approval"]
+    H[("PostgreSQL 16")]
+    I[("Redis 7")]
 
-1. **Multi-tenant by design.** Every table carries `tenant_id`. Every query is tenant-scoped. One customer's data never touches another's.
-2. **Human-in-the-loop by default.** The AI *proposes*, the human *approves*, the system *executes*. Nothing that touches money ships without a tap.
-3. **Auditable by construction.** Every AI action writes an `AuditLog` row. Every approval records who approved it, when, and with what edits.
-4. **Never invents data.** The AI has hard-coded rules: it cannot claim a property is available unless the database confirms it. It cannot negotiate. It cannot promise a price.
-5. **Fail-safe.** If a voice generation fails, the message falls back to text. If an LLM call times out, the user sees a graceful retry prompt, not an error.
+    A -->|Webhook / Message| B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    E --> G
+    G -->|Approved action| B
+    B --> H
+    B --> I
+```
+
+### Key Architectural Principles
+
+1. **Multi-tenant by design.** Every business record is associated with a tenant. Queries must be tenant-scoped so one customer's data cannot be accessed by another.
+
+2. **Human-in-the-loop by default.** The AI proposes, the human approves, and the system executes. Sensitive actions require human approval.
+
+3. **Auditable by construction.** Every AI action writes an `AuditLog` record. Approval records include who approved the action, when it happened, and any edits made.
+
+4. **Never invents data.** The AI must not claim a property is available unless the database confirms it. It cannot independently negotiate or promise a price.
+
+5. **Fail-safe behavior.** If voice generation fails, the system can fall back to text. If an LLM request times out, the user should receive a graceful retry prompt rather than an unhandled error.
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology | Why |
+| Layer | Technology | Purpose |
 |---|---|---|
-| **Backend framework** | FastAPI 0.115 (async) | Async-native, ~10× faster than Flask for I/O workloads, auto OpenAPI docs |
-| **Database** | PostgreSQL 16 | ACID, JSON columns, row-level security, battle-tested |
-| **ORM** | SQLAlchemy 2.0 (async) | Type-hint native, mature, async support is production-ready |
-| **Cache / Queue** | Redis 7 | Session state, rate limiting, Celery broker |
-| **Background jobs** | Celery 5.4 | Follow-up engine, voice generation polling, scheduled reminders |
-| **Frontend** | React 18 + Vite 5 | Fast dev cycle, tiny bundles, industry standard |
-| **Styling** | Tailwind CSS 3.4 | Utility-first, no runtime cost, custom warm-stone palette |
-| **State** | Zustand 4.5 | 1KB alternative to Redux, perfect for auth + UI state |
-| **LLM** | OpenAI `gpt-4o-mini` | Best cost/quality ratio (~$0.01 per conversation) |
-| **TTS** | OpenAI `tts-1` (stock) / ElevenLabs (cloned) | Stock is $15/M chars; cloning on Pro tier |
-| **Payments** | Stripe Billing | Industry standard, no PCI burden on us |
-| **Infra** | Docker Compose (dev) / Fly.io or Railway (prod) | One-command dev parity, cheap prod deploys |
+| Backend framework | FastAPI 0.115 | Async API and automatic OpenAPI documentation |
+| Database | PostgreSQL 16 | Persistent relational data, JSON columns, and row-level security support |
+| ORM | SQLAlchemy 2.0 (async) | Database models and asynchronous queries |
+| Cache / Queue | Redis 7 | Session state, rate limiting, and Celery broker |
+| Background jobs | Celery 5.4 | Follow-ups, voice generation polling, and scheduled reminders |
+| Frontend | React 18 + Vite 5 | User interface and development tooling |
+| Styling | Tailwind CSS 3.4 | Utility-first styling and custom design system |
+| State management | Zustand 4.5 | Authentication and UI state |
+| LLM | OpenAI `gpt-4o-mini` | Lead qualification and conversational AI |
+| Text-to-speech | OpenAI `tts-1` / ElevenLabs | Stock voice generation and planned voice cloning |
+| Payments | Stripe Billing | Subscription management |
+| Infrastructure | Docker Compose / Fly.io / Railway | Development and deployment |
 
 ---
 
 ## Quickstart
 
-### One-command dev environment
+### Prerequisites
 
-The backend runs at http://localhost:8000 · OpenAPI docs at http://localhost:8000/docs
+- Docker and Docker Compose
+- Node.js and npm
+- An OpenAI API key
 
-In a second terminal:
-bash
+### 1. Clone the repository
 
+```bash
+git clone https://github.com/OWNER/estateflow-ai.git
+cd estateflow-ai
+```
+
+### 2. Configure environment variables
+
+```bash
+cp .env.example .env
+```
+
+Update the values in `.env`, especially your OpenAI API key and security secrets.
+
+### 3. Start the backend services
+
+```bash
+docker compose up --build
+```
+
+The backend is expected to run at:
+
+- API: http://localhost:8000
+- Swagger documentation: http://localhost:8000/docs
+- ReDoc documentation: http://localhost:8000/redoc
+
+### 4. Start the frontend
+
+Open a second terminal:
+
+```bash
 cd frontend
 npm install
 npm run dev
+```
 
-Frontend runs at http://localhost:5173.
-Create your account
-bash
+The frontend runs at:
 
+http://localhost:5173
+
+### 5. Create your account
+
+```bash
 curl -X POST http://localhost:8000/api/v1/auth/signup \
   -H "Content-Type: application/json" \
   -d '{
@@ -152,139 +187,176 @@ curl -X POST http://localhost:8000/api/v1/auth/signup \
     "password": "SecurePass123!",
     "business_name": "Your Realty"
   }'
+```
 
-Use these credentials to log in at http://localhost:5173.
-Try the AI (60-second demo)
+Use your account credentials to log in through the frontend.
 
-    Add 3 properties in Properties (mark each verified)
+### 6. Try the AI — 60-second demo
 
-    Open AI Inbox and type:
-    text
+1. Add three properties in the Properties section.
+2. Mark each property as verified.
+3. Open the AI Inbox.
+4. Enter this example inquiry:
 
-I need a 10 marla house in DHA Lahore under 3 crore
+```text
+I need a 10 marla house in DHA Lahore under 3 crore.
+```
 
-    Watch the AI qualify the lead, match properties, and create an Approval
+5. Watch the AI qualify the lead, match suitable properties, and create an approval request.
+6. Open Approvals.
+7. Review the suggested property matches.
+8. Click **Approve & Execute**.
 
-    Click Approvals → Approve & execute
+You have now tested the main AI-assisted sales workflow.
 
-    The client receives curated property options
+### 7. Verify the backend
 
-You just ran an end-to-end AI sales loop.
-Verify it's healthy
-bash
-
+```bash
 curl http://localhost:8000/health
-# {"status":"ok"}
+```
 
-Configuration
+Expected response:
 
-All configuration lives in .env. Nothing is hard-coded.
-Variable	Required	Purpose
-OPENAI_API_KEY	✅	LLM + stock TTS. Get one at platform.openai.com
-JWT_SECRET	✅	64-char random hex (openssl rand -hex 32)
-POSTGRES_PASSWORD	✅	Database password — change from default
-DATABASE_URL	auto	Set by docker-compose.yml — override only for external DB
-REDIS_URL	auto	Set by docker-compose.yml
-ELEVENLABS_API_KEY	⚙️ optional	Required only for voice cloning (Pro tier)
-STRIPE_SECRET_KEY	⚙️ optional	Required only for billing. Leave empty for self-hosted use
-STRIPE_WEBHOOK_SECRET	⚙️ optional	Required only for subscription management
-FRONTEND_URL	auto	CORS origin. Change when deploying
-Generating a JWT secret
-bash
+```json
+{
+  "status": "ok"
+}
+```
 
+---
+
+## Configuration
+
+All configuration lives in `.env`.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `OPENAI_API_KEY` | Yes | LLM and stock text-to-speech |
+| `JWT_SECRET` | Yes | JWT signing secret |
+| `POSTGRES_PASSWORD` | Yes | Database password |
+| `DATABASE_URL` | Automatic | Database connection configured by Docker Compose |
+| `REDIS_URL` | Automatic | Redis connection configured by Docker Compose |
+| `ELEVENLABS_API_KEY` | Optional | Voice cloning integration |
+| `STRIPE_SECRET_KEY` | Optional | Stripe billing integration |
+| `STRIPE_WEBHOOK_SECRET` | Optional | Stripe webhook verification |
+| `FRONTEND_URL` | Automatic | Frontend CORS origin |
+
+### Generate a JWT Secret
+
+```bash
 openssl rand -hex 32
+```
 
-Getting an OpenAI key
+Use the generated value as `JWT_SECRET`.
 
-    https://platform.openai.com/api-keys → Create new secret key
+### Get an OpenAI API Key
 
-    Add $5 credit at Billing (lasts ~500 test conversations)
+1. Visit https://platform.openai.com/api-keys
+2. Create a new secret key.
+3. Add the key to your `.env` file.
 
-Getting an ElevenLabs key (voice cloning only)
+### Get an ElevenLabs API Key
 
-    https://elevenlabs.io → sign up → Profile → API Keys
+1. Visit https://elevenlabs.io
+2. Create an account.
+3. Open your profile and navigate to API Keys.
+4. Configure the key if you plan to use the voice cloning integration.
 
-    Starter plan ($22/mo) is required for Professional Voice Cloning
+---
 
-Project Structure
-text
+## Project Structure
 
+```text
 estateflow-ai/
+│
 ├── backend/
 │   ├── app/
-│   │   ├── main.py                    # FastAPI app + router wiring
+│   │   ├── main.py
+│   │   │
 │   │   ├── core/
-│   │   │   ├── config.py              # Pydantic settings, reads .env
-│   │   │   ├── database.py            # Async engine + session
-│   │   │   ├── security.py            # JWT, password hashing
-│   │   │   ├── tenant.py              # Tenant context (contextvar)
-│   │   │   └── logging.py             # Structlog JSON logs
-│   │   ├── models/                    # SQLAlchemy 2.0 models
-│   │   │   ├── tenant.py              # Multi-tenant root
-│   │   │   ├── user.py                # Agent accounts
-│   │   │   ├── lead.py                # Clients (buyers/renters/sellers)
-│   │   │   ├── property.py            # Listings with verification flags
-│   │   │   ├── conversation.py        # Channel-agnostic threads
-│   │   │   ├── approval.py            # Human-in-the-loop queue
-│   │   │   ├── appointment.py         # Viewings
-│   │   │   ├── agent_task.py          # AI → human task assignments
-│   │   │   ├── voice_consent.py       # Immutable consent record (Pro)
-│   │   │   └── audit.py               # Append-only audit log
-│   │   ├── schemas/                   # Pydantic request/response models
-│   │   ├── api/v1/                    # HTTP routers, one per resource
-│   │   │   ├── auth.py                # Signup, login
-│   │   │   ├── leads.py
-│   │   │   ├── properties.py
-│   │   │   ├── conversations.py
-│   │   │   ├── approvals.py
-│   │   │   ├── agent_tasks.py
-│   │   │   ├── voice.py               # Clone, preview, revoke
-│   │   │   ├── tts.py                 # Stock voice picker
-│   │   │   ├── analytics.py
-│   │   │   ├── billing.py             # Stripe checkout
-│   │   │   └── webhooks.py            # WhatsApp, Stripe
-│   │   ├── services/                  # Business logic (pure, testable)
-│   │   │   ├── ai_orchestrator.py     # ★ The brain
-│   │   │   ├── property_matcher.py    # Ranking algorithm
-│   │   │   ├── approval_service.py    # ★ Human-in-the-loop execution
-│   │   │   ├── voice_service.py       # ElevenLabs cloning (Pro)
-│   │   │   ├── tts_service.py         # OpenAI stock voices
-│   │   │   ├── followup_engine.py     # Scheduled outreach
-│   │   │   └── audit.py               # Central audit helper
+│   │   │   ├── config.py
+│   │   │   ├── database.py
+│   │   │   ├── security.py
+│   │   │   ├── tenant.py
+│   │   │   └── logging.py
+│   │   │
+│   │   ├── models/
+│   │   │   ├── tenant.py
+│   │   │   ├── user.py
+│   │   │   ├── lead.py
+│   │   │   ├── property.py
+│   │   │   ├── conversation.py
+│   │   │   ├── approval.py
+│   │   │   ├── appointment.py
+│   │   │   ├── agent_task.py
+│   │   │   ├── voice_consent.py
+│   │   │   └── audit.py
+│   │   │
+│   │   ├── schemas/
+│   │   │
+│   │   ├── api/
+│   │   │   └── v1/
+│   │   │       ├── auth.py
+│   │   │       ├── leads.py
+│   │   │       ├── properties.py
+│   │   │       ├── conversations.py
+│   │   │       ├── approvals.py
+│   │   │       ├── agent_tasks.py
+│   │   │       ├── voice.py
+│   │   │       ├── tts.py
+│   │   │       ├── analytics.py
+│   │   │       ├── billing.py
+│   │   │       └── webhooks.py
+│   │   │
+│   │   ├── services/
+│   │   │   ├── ai_orchestrator.py
+│   │   │   ├── property_matcher.py
+│   │   │   ├── approval_service.py
+│   │   │   ├── voice_service.py
+│   │   │   ├── tts_service.py
+│   │   │   ├── followup_engine.py
+│   │   │   └── audit.py
+│   │   │
 │   │   └── workers/
 │   │       ├── celery_app.py
-│   │       └── tasks.py               # Cron: follow-ups, reminders
+│   │       └── tasks.py
+│   │
 │   ├── Dockerfile
 │   └── requirements.txt
 │
 ├── frontend/
 │   ├── src/
 │   │   ├── main.jsx
-│   │   ├── App.jsx                    # Routing + auth gate
-│   │   ├── index.css                  # Tailwind + design tokens
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   │
 │   │   ├── lib/
-│   │   │   ├── api.js                 # Axios instance, JWT injection
-│   │   │   └── theme.js               # Design system constants
+│   │   │   ├── api.js
+│   │   │   └── theme.js
+│   │   │
 │   │   ├── store/
-│   │   │   ├── auth.js                # Zustand auth store
-│   │   │   └── ui.js                  # Toasts, modals
+│   │   │   ├── auth.js
+│   │   │   └── ui.js
+│   │   │
 │   │   ├── components/
 │   │   │   ├── Layout.jsx
 │   │   │   ├── Sidebar.jsx
 │   │   │   ├── Topbar.jsx
 │   │   │   ├── StatCard.jsx
-│   │   │   └── AIDot.jsx              # Marks AI-generated content
+│   │   │   └── AIDot.jsx
+│   │   │
 │   │   └── pages/
 │   │       ├── Login.jsx
 │   │       ├── Dashboard.jsx
 │   │       ├── Leads.jsx
 │   │       ├── LeadDetail.jsx
 │   │       ├── Properties.jsx
-│   │       ├── Inbox.jsx              # ★ Client simulator
+│   │       ├── Inbox.jsx
 │   │       ├── Approvals.jsx
-│   │       ├── ApprovalDetail.jsx     # ★ Approve / reject / edit
-│   │       ├── VoiceProfile.jsx       # Clone + preview
+│   │       ├── ApprovalDetail.jsx
+│   │       ├── VoiceProfile.jsx
 │   │       └── Settings.jsx
+│   │
 │   ├── package.json
 │   ├── vite.config.js
 │   ├── tailwind.config.js
@@ -293,669 +365,328 @@ estateflow-ai/
 ├── docker-compose.yml
 ├── .env.example
 └── README.md
+```
 
-Files marked ★ are the crown jewels — the pieces that make the product defensible.
-API Reference
+**Core product components:**
 
-Full interactive docs at http://localhost:8000/docs (Swagger UI) or http://localhost:8000/redoc.
-Authentication
-Method	Endpoint	Purpose
-POST	/api/v1/auth/signup	Create tenant + owner account
-POST	/api/v1/auth/login	Get JWT
-Leads
-Method	Endpoint	Purpose
-GET	/api/v1/leads	List tenant's leads (filter by status)
-POST	/api/v1/leads	Create lead manually
-GET	/api/v1/leads/{id}	Lead detail
-Properties
-Method	Endpoint	Purpose
-GET	/api/v1/properties	List all
-POST	/api/v1/properties	Add listing
-POST	/api/v1/properties/{id}/verify	Mark price + availability confirmed
-Conversations
-Method	Endpoint	Purpose
-POST	/api/v1/conversations/inbound	Simulate inbound message (or wired to WhatsApp webhook)
-GET	/api/v1/conversations/{id}/messages	Full thread
-Approvals (human-in-the-loop)
-Method	Endpoint	Purpose
-GET	/api/v1/approvals	Pending queue
-POST	/api/v1/approvals/{id}/approve	Approve + execute
-POST	/api/v1/approvals/{id}/reject	Reject with note
-Voice
-Method	Endpoint	Purpose
-GET	/api/v1/tts/voices	Stock voice library
-POST	/api/v1/tts/select	Pick a voice
-POST	/api/v1/tts/preview	Preview before selecting
-GET	/api/v1/voice/consent-text	Consent disclosure (Pro)
-POST	/api/v1/voice/consent	Sign consent
-POST	/api/v1/voice/clone	Upload samples + clone
-DELETE	/api/v1/voice/revoke	Revoke + delete model
-Analytics
-Method	Endpoint	Purpose
-GET	/api/v1/analytics/overview	Dashboard stats
-Billing
-Method	Endpoint	Purpose
-POST	/api/v1/billing/checkout	Stripe checkout session
-Webhooks
-Method	Endpoint	Purpose
-POST	/api/v1/webhooks/whatsapp	Meta Cloud API inbound
-POST	/api/v1/webhooks/stripe	Subscription lifecycle
-Human-in-the-Loop Model
+- `ai_orchestrator.py` — Coordinates AI-driven client interactions.
+- `property_matcher.py` — Ranks properties based on client requirements.
+- `approval_service.py` — Controls human approval and execution.
+- `audit.py` — Records important system actions.
 
-The single most important design decision in this codebase.
+---
 
-Every action the AI wants to take falls into one of three buckets:
-Action	Autonomy
-Reply with a follow-up question	Full — AI just sends it
-Send property matches to a client	Approval required — creates an Approval row
-Confirm price / availability	Verification required — creates an AgentTask
-Book a viewing	Approval required
-Send a negotiation offer	Approval required
-Close a deal	Human-only
+## API Reference
 
-The ApprovalService is the gatekeeper. It stores the AI's proposed_payload, waits for approved_by_id + final_payload, then executes. Every execution writes to AuditLog.
+Interactive API documentation is available through:
 
-Why this matters commercially: buyers of B2B software (especially real estate brokers) don't trust "fully autonomous AI" yet. They trust "AI that does 90% and asks me before the 10% that matters." That's what you're selling.
-Data Model
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+### Authentication
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/auth/signup` | Create tenant and owner account |
+| POST | `/api/v1/auth/login` | Authenticate and receive JWT |
+
+### Leads
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/leads` | List tenant leads |
+| POST | `/api/v1/leads` | Create a lead manually |
+| GET | `/api/v1/leads/{id}` | Get lead details |
+
+### Properties
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/properties` | List properties |
+| POST | `/api/v1/properties` | Add a property listing |
+| POST | `/api/v1/properties/{id}/verify` | Verify price and availability |
+
+### Conversations
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/conversations/inbound` | Simulate an inbound message or receive a wired channel message |
+| GET | `/api/v1/conversations/{id}/messages` | Retrieve conversation messages |
+
+### Approvals
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/approvals` | List pending approvals |
+| POST | `/api/v1/approvals/{id}/approve` | Approve and execute an action |
+| POST | `/api/v1/approvals/{id}/reject` | Reject an action with a note |
+
+### Voice
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/tts/voices` | List stock voices |
+| POST | `/api/v1/tts/select` | Select a voice |
+| POST | `/api/v1/tts/preview` | Preview a voice |
+| GET | `/api/v1/voice/consent-text` | Retrieve voice consent disclosure |
+| POST | `/api/v1/voice/consent` | Record voice consent |
+| POST | `/api/v1/voice/clone` | Submit samples for voice cloning |
+| DELETE | `/api/v1/voice/revoke` | Revoke consent and request model deletion |
+
+### Analytics
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/analytics/overview` | Retrieve dashboard statistics |
+
+### Billing
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/billing/checkout` | Create a Stripe checkout session |
+
+### Webhooks
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/webhooks/whatsapp` | Receive Meta Cloud API messages |
+| POST | `/api/v1/webhooks/stripe` | Handle subscription lifecycle events |
+
+---
+
+## Human-in-the-Loop Model
+
+This is one of the most important design decisions in EstateFlow AI.
+
+Every action the AI wants to take belongs to one of three categories:
+
+| Action | Autonomy |
+|---|---|
+| Reply with a follow-up question | AI can execute |
+| Send property matches to a client | Human approval required |
+| Confirm property price or availability | Verification required |
+| Book a viewing | Human approval required |
+| Send a negotiation offer | Human approval required |
+| Close a deal | Human-only |
+
+### How Approval Works
+
+The `ApprovalService` acts as the gatekeeper.
+
+1. The AI creates a proposed action.
+2. The system stores the proposed payload in an `Approval` record.
+3. The agent reviews the proposed action.
+4. The agent approves, rejects, or edits the payload.
+5. The system executes the approved action.
+6. The execution is recorded in the audit log.
+
+This approach makes EstateFlow AI a human-supervised operations system rather than an uncontrolled autonomous agent.
+
+---
+
+## Data Model
 
 Core entities and their relationships:
-text
 
-Tenant ─┬─ Users (agents, owners)
-        ├─ Leads ──┬─ Conversations ── Messages
-        │          ├─ Approvals
-        │          ├─ Appointments
-        │          └─ AgentTasks
-        ├─ Properties ── Appointments
-        ├─ Approvals
-        ├─ AgentTasks
-        ├─ VoiceConsents
-        └─ AuditLogs (immutable)
+```mermaid
+erDiagram
+    Tenant ||--o{ User : has
+    Tenant ||--o{ Lead : owns
+    Tenant ||--o{ Property : lists
+    Tenant ||--o{ Approval : receives
+    Tenant ||--o{ AgentTask : assigns
+    Tenant ||--o{ VoiceConsent : records
+    Tenant ||--o{ AuditLog : stores
 
-Every business table carries:
+    Lead ||--o{ Conversation : has
+    Conversation ||--o{ Message : contains
+    Lead ||--o{ Approval : generates
+    Lead ||--o{ Appointment : books
+    Property ||--o{ Appointment : relates_to
+```
 
-    id (UUID v4)
+### Common Business Fields
 
-    tenant_id (FK to tenants — enforces isolation)
+Every business table should include:
 
-    created_at / updated_at (UTC timestamps)
+- `id` — UUID primary key.
+- `tenant_id` — Foreign key to the tenant.
+- `created_at` — Creation timestamp.
+- `updated_at` — Last update timestamp.
 
-AuditLog is append-only — rows are never UPDATEd or DELETEd. This is the compliance foundation.
-Deployment
-Recommended: Fly.io
-bash
+### Audit Log
 
+`AuditLog` is designed to be append-only. Existing audit records should not be updated or deleted through normal application operations.
+
+This provides a foundation for tracking AI actions, human approvals, and important business decisions.
+
+---
+
+## Deployment
+
+### Recommended: Fly.io
+
+Example deployment workflow:
+
+```bash
 # Backend
 cd backend
 fly launch
+
 fly postgres create --name estateflow-db
 fly postgres attach estateflow-db
-fly secrets set OPENAI_API_KEY=sk-... JWT_SECRET=...
-fly deploy
 
-# Frontend
+fly secrets set OPENAI_API_KEY=your-key JWT_SECRET=your-secret
+
+fly deploy
+```
+
+Deploy the frontend separately:
+
+```bash
 cd frontend
 fly launch --name estateflow-web
 fly deploy
+```
 
-Cost: ~$10–15/mo for the backend (shared-cpu-1x, 512MB), Postgres $5/mo minimum.
-Alternative: Railway
+Deployment commands and resource requirements should be adjusted to match the actual Fly.io application configuration.
 
-    New project → import GitHub repo
+### Alternative: Railway
 
-    Add Postgres + Redis plugins
+1. Create a new Railway project.
+2. Import the GitHub repository.
+3. Add PostgreSQL and Redis services.
+4. Configure the required environment variables.
+5. Configure and deploy the backend and frontend services.
 
-    Set env vars in dashboard
+### Production Checklist
 
-    Deploy — Railway auto-detects Dockerfile
+Before accepting paying customers, verify the following:
 
-Cost: ~$5–20/mo depending on traffic.
-Production checklist
+- [ ] `JWT_SECRET` uses a strong, randomly generated secret.
+- [ ] `POSTGRES_PASSWORD` is strong and not the default.
+- [ ] `ENV=production` and `DEBUG=false`.
+- [ ] HTTPS is enabled.
+- [ ] Database backups are enabled.
+- [ ] Stripe webhook secret is configured.
+- [ ] WhatsApp webhook signature verification is enabled.
+- [ ] Rate limiting is enabled on authentication and webhook endpoints.
+- [ ] Alembic migrations are configured instead of relying on startup `create_all`.
+- [ ] Error tracking is configured through Sentry or an equivalent service.
+- [ ] Database backups have been tested through a restore procedure.
+- [ ] Tenant isolation has been tested across all business endpoints.
+- [ ] Approval and audit workflows have automated tests.
 
-Before your first paying customer:
+---
 
-    □
+## Pricing & Tiers
 
-    JWT_SECRET is 64 random chars, not the default
-    □
+| Tier | Price | Includes |
+|---|---|---|
+| Trial | Free for 14 days | Full product, 100 AI replies, stock voice only |
+| Pro | $79/month | Unlimited leads, unlimited AI replies, voice cloning, priority support |
+| Enterprise | Contact for pricing | Multi-agent teams, custom LLM, dedicated onboarding |
 
-    POSTGRES_PASSWORD is strong, not postgres
-    □
+Stripe Billing is intended to handle subscription management, proration, failed-payment retries, and invoicing.
 
-    ENV=production, DEBUG=false
-    □
+Subscription state is synchronized through the Stripe webhook integration.
 
-    HTTPS only (Fly/Railway do this by default)
-    □
+*Pricing and feature availability are subject to change.*
 
-    Database backups enabled (Fly Postgres does this; verify)
-    □
+---
 
-    Stripe webhook secret set + webhook endpoint registered
-    □
+## Roadmap
 
-    WhatsApp webhook signature verification enabled (see webhooks.py)
-    □
+### Q1 — Foundation
 
-    Rate limiting on /auth/* and /webhooks/* (add slowapi)
-    □
+- [x] Multi-tenant authentication
+- [x] AI client receptionist foundation
+- [x] Property matching engine
+- [x] Approval Center
+- [x] Stock voice replies
+- [x] Audit trail
 
-    Alembic migrations set up (replace create_all on startup)
-    □
+### Q2 — Automation Depth
 
-    Sentry or equivalent error tracking
-    □
+- [ ] Celery follow-up engine
+- [ ] Appointment reminders and confirmations
+- [ ] Agent task dashboard
+- [ ] WhatsApp Cloud API outbound messaging
+- [ ] Voice cloning through ElevenLabs
 
-    Daily DB backup verified by test restore
+### Q3 — Intelligence
 
-Pricing & Tiers
-Tier	Price	Includes
-Trial	Free · 14 days	Full product, 100 AI replies, stock voice only
-Pro	$79 / month	Unlimited leads, unlimited AI replies, voice cloning, priority support
-Enterprise	Contact	Multi-agent teams, custom LLM, dedicated onboarding
+- [ ] Property photo AI for detecting issues and suggesting pricing
+- [ ] Comparable-sales analysis
+- [ ] Negotiation assistant with strict approval gates
+- [ ] Voice-note extraction using Whisper
+- [ ] Phone-call AI receptionist using Twilio and OpenAI Realtime
 
-Stripe handles proration, failed-payment retries, and invoicing. Subscription state syncs via the /webhooks/stripe handler.
-Roadmap
-Q1 — Foundation (shipped)
+### Q4 — Scale
 
-    ✅ Multi-tenant auth
+- [ ] Multi-agent teams and per-tenant user management
+- [ ] Custom AI tone configuration per agency
+- [ ] Third-party integration API
+- [ ] White-label option
 
-    ✅ AI client receptionist (WhatsApp/website)
+---
 
-    ✅ Property matching engine
+## Contributing
 
-    ✅ Approval Center
+EstateFlow AI is a commercial product. Contributions are by invitation during the closed beta.
 
-    ✅ Stock voice replies
+For partnership or OEM inquiries:
 
-    ✅ Audit trail
+**founders@estateflow.ai**
 
-Q2 — Automation depth
+For self-hosted fixes and improvements:
 
-    ⏳ Celery follow-up engine (scheduled outreach)
+1. Fork the repository.
+2. Create a feature branch.
 
-    ⏳ Appointment reminders + confirmations
+```bash
+git checkout -b feature/amazing-thing
+```
 
-    ⏳ Agent task dashboard (AI-created to-dos)
+3. Write tests for your changes.
+4. Open a pull request explaining why the change is needed and what it improves.
 
-    ⏳ WhatsApp Cloud API outbound (not just webhook in)
+### Code Style
 
-    ⏳ Voice cloning (Professional Voice Clone via ElevenLabs)
+| Area | Standard |
+|---|---|
+| Backend | Ruff and Black |
+| Frontend | ESLint and Prettier |
+| Commit messages | Conventional Commits |
 
-Q3 — Intelligence
+Example commit messages:
 
-    ⏳ Property photo AI (detect issues, suggest pricing)
+```text
+feat: add property matching filters
+fix: prevent duplicate lead creation
+chore: update dependencies
+```
 
-    ⏳ Comparable-sales analysis
+---
 
-    ⏳ Negotiation assistant (with strict approval gates)
+## License
 
-    ⏳ Voice notes from client → structured extraction (Whisper)
-
-    ⏳ Phone-call AI receptionist (Twilio + OpenAI Realtime)
-
-Q4 — Scale
-
-    ⏳ Multi-agent teams (per-tenant user management)
-
-    ⏳ Custom AI tone training per agency
-
-    ⏳ API for third-party integrations
-
-    ⏳ White-label option
-
-Contributing
-
-This is a commercial product — contributions are by invitation only during closed beta. For partnership or OEM inquiries: founders@estateflow.ai
-
-If you're self-hosting and want to contribute fixes back:
-
-    Fork the repo
-
-    Create a feature branch (git checkout -b feature/amazing-thing)
-
-    Write tests for the change
-
-    Open a pull request with a description of why, not just what
-
-Code style
-
-    Backend: ruff check . + black . before committing
-
-    Frontend: npm run lint (ESLint + Prettier)
-
-    Commit messages: Conventional Commits (feat:, fix:, chore:)
-
-License
-
-Proprietary — All Rights Reserved.
+**Proprietary — All Rights Reserved.**
 
 Copyright © 2024–2025 EstateFlow AI.
 
-This software is provided for evaluation and self-hosted personal use. Commercial redistribution, resale, or SaaS hosting for third parties requires a written license agreement. Contact founders@estateflow.ai for licensing terms.
+This software is provided for evaluation and self-hosted personal use. Commercial redistribution, resale, or SaaS hosting for third parties requires a written license agreement.
+
+For licensing terms, contact:
+
+**founders@estateflow.ai**
+
+---
+
 <div align="center">
 
 Built with the belief that AI should amplify humans, not replace them.
 
 Website · Docs · Twitter
-</div> ```
-Where to Save It
 
-Save the whole thing as README.md in the project root (same folder as docker-compose.yml). GitHub renders it automatically when someone opens the repo.
-One Last Tip: Ship the Screenshot Version
-
-After you run it and take 3 screenshots (Dashboard, AI Inbox mid-conversation, Approval Center with a pending item), add them to the README right under the title:
-markdown
-
-<div align="center">
-  <img src="./docs/dashboard.png" alt="Dashboard" width="800"/>
-  <img src="./docs/inbox.png" alt="AI Inbox" width="800"/>
-  <img src="./docs/approval.png" alt="Approval Center" width="800"/>
 </div>
-
-Screenshots in a README are worth 100× more than bullet points when a prospect opens your repo to decide whether to buy. Take them after you run Step 7 of the demo. That's your first sales asset.
-
-The backend runs at http://localhost:8000 · OpenAPI docs at http://localhost:8000/docs
-
-In a second terminal:
-bash
-
-cd frontend
-npm install
-npm run dev
-
-Frontend runs at http://localhost:5173.
-Create your account
-bash
-
-curl -X POST http://localhost:8000/api/v1/auth/signup \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "you@example.com",
-    "full_name": "Your Name",
-    "password": "SecurePass123!",
-    "business_name": "Your Realty"
-  }'
-
-Use these credentials to log in at http://localhost:5173.
-Try the AI (60-second demo)
-
-    Add 3 properties in Properties (mark each verified)
-
-    Open AI Inbox and type:
-    text
-
-I need a 10 marla house in DHA Lahore under 3 crore
-
-    Watch the AI qualify the lead, match properties, and create an Approval
-
-    Click Approvals → Approve & execute
-
-    The client receives curated property options
-
-You just ran an end-to-end AI sales loop.
-Verify it's healthy
-bash
-
-curl http://localhost:8000/health
-# {"status":"ok"}
-
-Configuration
-
-All configuration lives in .env. Nothing is hard-coded.
-Variable	Required	Purpose
-OPENAI_API_KEY	✅	LLM + stock TTS. Get one at platform.openai.com
-JWT_SECRET	✅	64-char random hex (openssl rand -hex 32)
-POSTGRES_PASSWORD	✅	Database password — change from default
-DATABASE_URL	auto	Set by docker-compose.yml — override only for external DB
-REDIS_URL	auto	Set by docker-compose.yml
-ELEVENLABS_API_KEY	⚙️ optional	Required only for voice cloning (Pro tier)
-STRIPE_SECRET_KEY	⚙️ optional	Required only for billing. Leave empty for self-hosted use
-STRIPE_WEBHOOK_SECRET	⚙️ optional	Required only for subscription management
-FRONTEND_URL	auto	CORS origin. Change when deploying
-Generating a JWT secret
-bash
-
-openssl rand -hex 32
-
-Getting an OpenAI key
-
-    https://platform.openai.com/api-keys → Create new secret key
-
-    Add $5 credit at Billing (lasts ~500 test conversations)
-
-Getting an ElevenLabs key (voice cloning only)
-
-    https://elevenlabs.io → sign up → Profile → API Keys
-
-    Starter plan ($22/mo) is required for Professional Voice Cloning
-
-Project Structure
-text
-
-estateflow-ai/
-├── backend/
-│   ├── app/
-│   │   ├── main.py                    # FastAPI app + router wiring
-│   │   ├── core/
-│   │   │   ├── config.py              # Pydantic settings, reads .env
-│   │   │   ├── database.py            # Async engine + session
-│   │   │   ├── security.py            # JWT, password hashing
-│   │   │   ├── tenant.py              # Tenant context (contextvar)
-│   │   │   └── logging.py             # Structlog JSON logs
-│   │   ├── models/                    # SQLAlchemy 2.0 models
-│   │   │   ├── tenant.py              # Multi-tenant root
-│   │   │   ├── user.py                # Agent accounts
-│   │   │   ├── lead.py                # Clients (buyers/renters/sellers)
-│   │   │   ├── property.py            # Listings with verification flags
-│   │   │   ├── conversation.py        # Channel-agnostic threads
-│   │   │   ├── approval.py            # Human-in-the-loop queue
-│   │   │   ├── appointment.py         # Viewings
-│   │   │   ├── agent_task.py          # AI → human task assignments
-│   │   │   ├── voice_consent.py       # Immutable consent record (Pro)
-│   │   │   └── audit.py               # Append-only audit log
-│   │   ├── schemas/                   # Pydantic request/response models
-│   │   ├── api/v1/                    # HTTP routers, one per resource
-│   │   │   ├── auth.py                # Signup, login
-│   │   │   ├── leads.py
-│   │   │   ├── properties.py
-│   │   │   ├── conversations.py
-│   │   │   ├── approvals.py
-│   │   │   ├── agent_tasks.py
-│   │   │   ├── voice.py               # Clone, preview, revoke
-│   │   │   ├── tts.py                 # Stock voice picker
-│   │   │   ├── analytics.py
-│   │   │   ├── billing.py             # Stripe checkout
-│   │   │   └── webhooks.py            # WhatsApp, Stripe
-│   │   ├── services/                  # Business logic (pure, testable)
-│   │   │   ├── ai_orchestrator.py     # ★ The brain
-│   │   │   ├── property_matcher.py    # Ranking algorithm
-│   │   │   ├── approval_service.py    # ★ Human-in-the-loop execution
-│   │   │   ├── voice_service.py       # ElevenLabs cloning (Pro)
-│   │   │   ├── tts_service.py         # OpenAI stock voices
-│   │   │   ├── followup_engine.py     # Scheduled outreach
-│   │   │   └── audit.py               # Central audit helper
-│   │   └── workers/
-│   │       ├── celery_app.py
-│   │       └── tasks.py               # Cron: follow-ups, reminders
-│   ├── Dockerfile
-│   └── requirements.txt
-│
-├── frontend/
-│   ├── src/
-│   │   ├── main.jsx
-│   │   ├── App.jsx                    # Routing + auth gate
-│   │   ├── index.css                  # Tailwind + design tokens
-│   │   ├── lib/
-│   │   │   ├── api.js                 # Axios instance, JWT injection
-│   │   │   └── theme.js               # Design system constants
-│   │   ├── store/
-│   │   │   ├── auth.js                # Zustand auth store
-│   │   │   └── ui.js                  # Toasts, modals
-│   │   ├── components/
-│   │   │   ├── Layout.jsx
-│   │   │   ├── Sidebar.jsx
-│   │   │   ├── Topbar.jsx
-│   │   │   ├── StatCard.jsx
-│   │   │   └── AIDot.jsx              # Marks AI-generated content
-│   │   └── pages/
-│   │       ├── Login.jsx
-│   │       ├── Dashboard.jsx
-│   │       ├── Leads.jsx
-│   │       ├── LeadDetail.jsx
-│   │       ├── Properties.jsx
-│   │       ├── Inbox.jsx              # ★ Client simulator
-│   │       ├── Approvals.jsx
-│   │       ├── ApprovalDetail.jsx     # ★ Approve / reject / edit
-│   │       ├── VoiceProfile.jsx       # Clone + preview
-│   │       └── Settings.jsx
-│   ├── package.json
-│   ├── vite.config.js
-│   ├── tailwind.config.js
-│   └── index.html
-│
-├── docker-compose.yml
-├── .env.example
-└── README.md
-
-Files marked ★ are the crown jewels — the pieces that make the product defensible.
-API Reference
-
-Full interactive docs at http://localhost:8000/docs (Swagger UI) or http://localhost:8000/redoc.
-Authentication
-Method	Endpoint	Purpose
-POST	/api/v1/auth/signup	Create tenant + owner account
-POST	/api/v1/auth/login	Get JWT
-Leads
-Method	Endpoint	Purpose
-GET	/api/v1/leads	List tenant's leads (filter by status)
-POST	/api/v1/leads	Create lead manually
-GET	/api/v1/leads/{id}	Lead detail
-Properties
-Method	Endpoint	Purpose
-GET	/api/v1/properties	List all
-POST	/api/v1/properties	Add listing
-POST	/api/v1/properties/{id}/verify	Mark price + availability confirmed
-Conversations
-Method	Endpoint	Purpose
-POST	/api/v1/conversations/inbound	Simulate inbound message (or wired to WhatsApp webhook)
-GET	/api/v1/conversations/{id}/messages	Full thread
-Approvals (human-in-the-loop)
-Method	Endpoint	Purpose
-GET	/api/v1/approvals	Pending queue
-POST	/api/v1/approvals/{id}/approve	Approve + execute
-POST	/api/v1/approvals/{id}/reject	Reject with note
-Voice
-Method	Endpoint	Purpose
-GET	/api/v1/tts/voices	Stock voice library
-POST	/api/v1/tts/select	Pick a voice
-POST	/api/v1/tts/preview	Preview before selecting
-GET	/api/v1/voice/consent-text	Consent disclosure (Pro)
-POST	/api/v1/voice/consent	Sign consent
-POST	/api/v1/voice/clone	Upload samples + clone
-DELETE	/api/v1/voice/revoke	Revoke + delete model
-Analytics
-Method	Endpoint	Purpose
-GET	/api/v1/analytics/overview	Dashboard stats
-Billing
-Method	Endpoint	Purpose
-POST	/api/v1/billing/checkout	Stripe checkout session
-Webhooks
-Method	Endpoint	Purpose
-POST	/api/v1/webhooks/whatsapp	Meta Cloud API inbound
-POST	/api/v1/webhooks/stripe	Subscription lifecycle
-Human-in-the-Loop Model
-
-The single most important design decision in this codebase.
-
-Every action the AI wants to take falls into one of three buckets:
-Action	Autonomy
-Reply with a follow-up question	Full — AI just sends it
-Send property matches to a client	Approval required — creates an Approval row
-Confirm price / availability	Verification required — creates an AgentTask
-Book a viewing	Approval required
-Send a negotiation offer	Approval required
-Close a deal	Human-only
-
-The ApprovalService is the gatekeeper. It stores the AI's proposed_payload, waits for approved_by_id + final_payload, then executes. Every execution writes to AuditLog.
-
-Why this matters commercially: buyers of B2B software (especially real estate brokers) don't trust "fully autonomous AI" yet. They trust "AI that does 90% and asks me before the 10% that matters." That's what you're selling.
-Data Model
-
-Core entities and their relationships:
-text
-
-Tenant ─┬─ Users (agents, owners)
-        ├─ Leads ──┬─ Conversations ── Messages
-        │          ├─ Approvals
-        │          ├─ Appointments
-        │          └─ AgentTasks
-        ├─ Properties ── Appointments
-        ├─ Approvals
-        ├─ AgentTasks
-        ├─ VoiceConsents
-        └─ AuditLogs (immutable)
-
-Every business table carries:
-
-    id (UUID v4)
-
-    tenant_id (FK to tenants — enforces isolation)
-
-    created_at / updated_at (UTC timestamps)
-
-AuditLog is append-only — rows are never UPDATEd or DELETEd. This is the compliance foundation.
-Deployment
-Recommended: Fly.io
-bash
-
-# Backend
-cd backend
-fly launch
-fly postgres create --name estateflow-db
-fly postgres attach estateflow-db
-fly secrets set OPENAI_API_KEY=sk-... JWT_SECRET=...
-fly deploy
-
-# Frontend
-cd frontend
-fly launch --name estateflow-web
-fly deploy
-
-Cost: ~$10–15/mo for the backend (shared-cpu-1x, 512MB), Postgres $5/mo minimum.
-Alternative: Railway
-
-    New project → import GitHub repo
-
-    Add Postgres + Redis plugins
-
-    Set env vars in dashboard
-
-    Deploy — Railway auto-detects Dockerfile
-
-Cost: ~$5–20/mo depending on traffic.
-Production checklist
-
-Before your first paying customer:
-
-    □
-
-    JWT_SECRET is 64 random chars, not the default
-    □
-
-    POSTGRES_PASSWORD is strong, not postgres
-    □
-
-    ENV=production, DEBUG=false
-    □
-
-    HTTPS only (Fly/Railway do this by default)
-    □
-
-    Database backups enabled (Fly Postgres does this; verify)
-    □
-
-    Stripe webhook secret set + webhook endpoint registered
-    □
-
-    WhatsApp webhook signature verification enabled (see webhooks.py)
-    □
-
-    Rate limiting on /auth/* and /webhooks/* (add slowapi)
-    □
-
-    Alembic migrations set up (replace create_all on startup)
-    □
-
-    Sentry or equivalent error tracking
-    □
-
-    Daily DB backup verified by test restore
-
-Pricing & Tiers
-Tier	Price	Includes
-Trial	Free · 14 days	Full product, 100 AI replies, stock voice only
-Pro	$79 / month	Unlimited leads, unlimited AI replies, voice cloning, priority support
-Enterprise	Contact	Multi-agent teams, custom LLM, dedicated onboarding
-
-Stripe handles proration, failed-payment retries, and invoicing. Subscription state syncs via the /webhooks/stripe handler.
-Roadmap
-Q1 — Foundation (shipped)
-
-    ✅ Multi-tenant auth
-
-    ✅ AI client receptionist (WhatsApp/website)
-
-    ✅ Property matching engine
-
-    ✅ Approval Center
-
-    ✅ Stock voice replies
-
-    ✅ Audit trail
-
-Q2 — Automation depth
-
-    ⏳ Celery follow-up engine (scheduled outreach)
-
-    ⏳ Appointment reminders + confirmations
-
-    ⏳ Agent task dashboard (AI-created to-dos)
-
-    ⏳ WhatsApp Cloud API outbound (not just webhook in)
-
-    ⏳ Voice cloning (Professional Voice Clone via ElevenLabs)
-
-Q3 — Intelligence
-
-    ⏳ Property photo AI (detect issues, suggest pricing)
-
-    ⏳ Comparable-sales analysis
-
-    ⏳ Negotiation assistant (with strict approval gates)
-
-    ⏳ Voice notes from client → structured extraction (Whisper)
-
-    ⏳ Phone-call AI receptionist (Twilio + OpenAI Realtime)
-
-Q4 — Scale
-
-    ⏳ Multi-agent teams (per-tenant user management)
-
-    ⏳ Custom AI tone training per agency
-
-    ⏳ API for third-party integrations
-
-    ⏳ White-label option
-
-Contributing
-
-This is a commercial product — contributions are by invitation only during closed beta. For partnership or OEM inquiries: founders@estateflow.ai
-
-If you're self-hosting and want to contribute fixes back:
-
-    Fork the repo
-
-    Create a feature branch (git checkout -b feature/amazing-thing)
-
-    Write tests for the change
-
-    Open a pull request with a description of why, not just what
-
-Code style
-
-    Backend: ruff check . + black . before committing
-
-    Frontend: npm run lint (ESLint + Prettier)
-
-    Commit messages: Conventional Commits (feat:, fix:, chore:)
-
-License
-
-Proprietary — All Rights Reserved.
-
-Copyright © 2024–2025 EstateFlow AI.
-
-This software is provided for evaluation and self-hosted personal use. Commercial redistribution, resale, or SaaS hosting for third parties requires a written license agreement. Contact founders@estateflow.ai for licensing terms.
-<div align="center">
-
