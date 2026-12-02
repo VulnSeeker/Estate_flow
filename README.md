@@ -261,90 +261,84 @@ Use the generated value as `JWT_SECRET`.
 ## Project Structure
 
 ```text
-estateflow-ai/
+Estate_flow/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py
+│   │   ├── api/
+│   │   │   └── v1/
+│   │   │       ├── analytics.py
+│   │   │       ├── approvals.py
+│   │   │       ├── auth.py
+│   │   │       ├── billing.py
+│   │   │       ├── conversations.py
+│   │   │       ├── leads.py
+│   │   │       ├── properties.py
+│   │   │       ├── voice.py
+│   │   │       ├── webhooks.py
+│   │   │       └── deps.py
 │   │   ├── core/
 │   │   │   ├── config.py
 │   │   │   ├── database.py
+│   │   │   ├── logging.py
 │   │   │   ├── security.py
-│   │   │   ├── tenant.py
-│   │   │   └── logging.py
+│   │   │   └── tenant.py
 │   │   ├── models/
-│   │   │   ├── tenant.py
-│   │   │   ├── user.py
+│   │   │   ├── __init__.py
+│   │   │   ├── agent_task.py
+│   │   │   ├── appointment.py
+│   │   │   ├── approval.py
+│   │   │   ├── audit.py
+│   │   │   ├── conversation.py
 │   │   │   ├── lead.py
 │   │   │   ├── property.py
-│   │   │   ├── conversation.py
-│   │   │   ├── approval.py
-│   │   │   ├── appointment.py
-│   │   │   ├── agent_task.py
-│   │   │   ├── voice_consent.py
-│   │   │   └── audit.py
-│   │   ├── schemas/
-│   │   ├── api/v1/
-│   │   │   ├── auth.py
-│   │   │   ├── leads.py
-│   │   │   ├── properties.py
-│   │   │   ├── conversations.py
-│   │   │   ├── approvals.py
-│   │   │   ├── agent_tasks.py
-│   │   │   ├── voice.py
-│   │   │   ├── tts.py
-│   │   │   ├── analytics.py
-│   │   │   ├── billing.py
-│   │   │   └── webhooks.py
+│   │   │   ├── tenant.py
+│   │   │   ├── user.py
+│   │   │   └── voice_consent.py
 │   │   ├── services/
 │   │   │   ├── ai_orchestrator.py
-│   │   │   ├── property_matcher.py
 │   │   │   ├── approval_service.py
-│   │   │   ├── voice_service.py
-│   │   │   ├── tts_service.py
-│   │   │   ├── followup_engine.py
-│   │   │   └── audit.py
-│   │   └── workers/
-│   │       ├── celery_app.py
-│   │       └── tasks.py
+│   │   │   ├── audit.py
+│   │   │   ├── property_matcher.py
+│   │   │   └── voice_service.py
+│   │   └── main.py
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
-│   │   ├── main.jsx
-│   │   ├── App.jsx
-│   │   ├── index.css
-│   │   ├── lib/
-│   │   │   ├── api.js
-│   │   │   └── theme.js
-│   │   ├── store/
-│   │   │   ├── auth.js
-│   │   │   └── ui.js
 │   │   ├── components/
+│   │   │   ├── AIDot.jsx
 │   │   │   ├── Layout.jsx
 │   │   │   ├── Sidebar.jsx
-│   │   │   ├── Topbar.jsx
 │   │   │   ├── StatCard.jsx
-│   │   │   └── AIDot.jsx
-│   │   └── pages/
-│   │       ├── Login.jsx
-│   │       ├── Dashboard.jsx
-│   │       ├── Leads.jsx
-│   │       ├── LeadDetail.jsx
-│   │       ├── Properties.jsx
-│   │       ├── Inbox.jsx
-│   │       ├── Approvals.jsx
-│   │       ├── ApprovalDetail.jsx
-│   │       ├── VoiceProfile.jsx
-│   │       └── Settings.jsx
+│   │   │   └── Topbar.jsx
+│   │   ├── lib/
+│   │   │   └── api.js
+│   │   ├── pages/
+│   │   │   ├── ApprovalDetail.jsx
+│   │   │   ├── Approvals.jsx
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── Inbox.jsx
+│   │   │   ├── LeadDetail.jsx
+│   │   │   ├── Leads.jsx
+│   │   │   ├── Login.jsx
+│   │   │   ├── Properties.jsx
+│   │   │   ├── Settings.jsx
+│   │   │   └── VoiceProfile.jsx
+│   │   ├── store/
+│   │   │   └── auth.js
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── index.html
 │   ├── package.json
-│   ├── vite.config.js
+│   ├── postcss.config.js
 │   ├── tailwind.config.js
-│   └── index.html
-├── docker-compose.yml
+│   └── vite.config.js
 ├── .env.example
-└── README.md
+├── LICENSE
+├── README.md
+└── docker-compose.yml
 ```
-
 **Core product components:**
 
 - `ai_orchestrator.py` — Coordinates AI-driven client interactions.
