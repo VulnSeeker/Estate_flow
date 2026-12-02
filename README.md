@@ -1,4 +1,4 @@
- <div align="center">
+<div align="center">
 
 # EstateFlow AI
 
@@ -97,13 +97,9 @@ flowchart TB
 ### Key Architectural Principles
 
 1. **Multi-tenant by design.** Every business record is associated with a tenant. Queries must be tenant-scoped so one customer's data cannot be accessed by another.
-
 2. **Human-in-the-loop by default.** The AI proposes, the human approves, and the system executes. Sensitive actions require human approval.
-
 3. **Auditable by construction.** Every AI action writes an `AuditLog` record. Approval records include who approved the action, when it happened, and any edits made.
-
 4. **Never invents data.** The AI must not claim a property is available unless the database confirms it. It cannot independently negotiate or promise a price.
-
 5. **Fail-safe behavior.** If voice generation fails, the system can fall back to text. If an LLM request times out, the user should receive a graceful retry prompt rather than an unhandled error.
 
 ---
@@ -138,8 +134,8 @@ flowchart TB
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/OWNER/estateflow-ai.git
-cd estateflow-ai
+git clone https://github.com/VulnSeeker/Estate_flow.git
+cd Estate_flow
 ```
 
 ### 2. Configure environment variables
@@ -172,9 +168,7 @@ npm install
 npm run dev
 ```
 
-The frontend runs at:
-
-http://localhost:5173
+The frontend runs at http://localhost:5173.
 
 ### 5. Create your account
 
@@ -268,18 +262,15 @@ Use the generated value as `JWT_SECRET`.
 
 ```text
 estateflow-ai/
-│
 ├── backend/
 │   ├── app/
 │   │   ├── main.py
-│   │   │
 │   │   ├── core/
 │   │   │   ├── config.py
 │   │   │   ├── database.py
 │   │   │   ├── security.py
 │   │   │   ├── tenant.py
 │   │   │   └── logging.py
-│   │   │
 │   │   ├── models/
 │   │   │   ├── tenant.py
 │   │   │   ├── user.py
@@ -291,23 +282,19 @@ estateflow-ai/
 │   │   │   ├── agent_task.py
 │   │   │   ├── voice_consent.py
 │   │   │   └── audit.py
-│   │   │
 │   │   ├── schemas/
-│   │   │
-│   │   ├── api/
-│   │   │   └── v1/
-│   │   │       ├── auth.py
-│   │   │       ├── leads.py
-│   │   │       ├── properties.py
-│   │   │       ├── conversations.py
-│   │   │       ├── approvals.py
-│   │   │       ├── agent_tasks.py
-│   │   │       ├── voice.py
-│   │   │       ├── tts.py
-│   │   │       ├── analytics.py
-│   │   │       ├── billing.py
-│   │   │       └── webhooks.py
-│   │   │
+│   │   ├── api/v1/
+│   │   │   ├── auth.py
+│   │   │   ├── leads.py
+│   │   │   ├── properties.py
+│   │   │   ├── conversations.py
+│   │   │   ├── approvals.py
+│   │   │   ├── agent_tasks.py
+│   │   │   ├── voice.py
+│   │   │   ├── tts.py
+│   │   │   ├── analytics.py
+│   │   │   ├── billing.py
+│   │   │   └── webhooks.py
 │   │   ├── services/
 │   │   │   ├── ai_orchestrator.py
 │   │   │   ├── property_matcher.py
@@ -316,35 +303,28 @@ estateflow-ai/
 │   │   │   ├── tts_service.py
 │   │   │   ├── followup_engine.py
 │   │   │   └── audit.py
-│   │   │
 │   │   └── workers/
 │   │       ├── celery_app.py
 │   │       └── tasks.py
-│   │
 │   ├── Dockerfile
 │   └── requirements.txt
-│
 ├── frontend/
 │   ├── src/
 │   │   ├── main.jsx
 │   │   ├── App.jsx
 │   │   ├── index.css
-│   │   │
 │   │   ├── lib/
 │   │   │   ├── api.js
 │   │   │   └── theme.js
-│   │   │
 │   │   ├── store/
 │   │   │   ├── auth.js
 │   │   │   └── ui.js
-│   │   │
 │   │   ├── components/
 │   │   │   ├── Layout.jsx
 │   │   │   ├── Sidebar.jsx
 │   │   │   ├── Topbar.jsx
 │   │   │   ├── StatCard.jsx
 │   │   │   └── AIDot.jsx
-│   │   │
 │   │   └── pages/
 │   │       ├── Login.jsx
 │   │       ├── Dashboard.jsx
@@ -356,12 +336,10 @@ estateflow-ai/
 │   │       ├── ApprovalDetail.jsx
 │   │       ├── VoiceProfile.jsx
 │   │       └── Settings.jsx
-│   │
 │   ├── package.json
 │   ├── vite.config.js
 │   ├── tailwind.config.js
 │   └── index.html
-│
 ├── docker-compose.yml
 ├── .env.example
 └── README.md
