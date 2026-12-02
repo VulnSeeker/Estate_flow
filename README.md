@@ -71,27 +71,21 @@ EstateFlow AI is the digital teammate that answers every message, qualifies ever
 
 ## Architecture
 
+The application is divided into four backend areas and a React client:
+
 ```mermaid
 flowchart TB
-    A["Client Channels<br/>WhatsApp · Instagram · Website · Phone · Manual Demo"]
-    B["FastAPI Backend"]
-    C["AI Orchestrator"]
-    D["Property Matcher"]
-    E["Approval Service"]
-    F["Audit Log<br/>Append-only"]
-    G["Human Approval"]
-    H[("PostgreSQL 16")]
-    I[("Redis 7")]
-
-    A -->|Webhook / Message| B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    E --> G
-    G -->|Approved action| B
-    B --> H
-    B --> I
+    UI[React Frontend] --> API[FastAPI API v1]
+    API --> CORE[Core: config, database, security, tenant context]
+    API --> SERVICES[Application Services]
+    SERVICES --> AI[AI Orchestrator]
+    SERVICES --> MATCH[Property Matcher]
+    SERVICES --> APPROVAL[Approval Service]
+    SERVICES --> VOICE[Voice Service]
+    API --> MODELS[Database Models]
+    SERVICES --> AUDIT[Audit Service]
+    CORE --> DB[(Database)]
+    MODELS --> DB
 ```
 
 ### Key Architectural Principles
